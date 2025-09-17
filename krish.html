@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart AI Parking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo::before {
+            content: "🚗";
+            margin-right: 10px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: #667eea;
+            color: white;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-btn.active {
+            background: #764ba2;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Home Section */
+        .hero {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 20px;
+            margin-bottom: 30px;
+            color: #666;
+        }
+
+        .cta-button {
+            padding: 15px 40px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Parking Grid */
+        .parking-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+            max-width: 800px;
+            margin: 30px auto;
+        }
+
+        .parking-spot {
+            width: 80px;
+            height: 120px;
+            border: 3px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            background: #f8f9fa;
+        }
+
+        .parking-spot.available {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+        }
+
+        .parking-spot.occupied {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            cursor: not-allowed;
+        }
+
+        .parking-spot.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            transform: scale(1.05);
+        }
+
+        .spot-number {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .spot-status {
+            font-size: 12px;
+            margin-top: 5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .booking-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Payment Section */
+        .payment-summary {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+        }
+
+        .payment-summary h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .total {
+            font-weight: bold;
+            font-size: 18px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .payment-method {
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .payment-method:hover, .payment-method.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #c3e6cb;
+            text-align: center;
+            display: none;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid;
+        }
+
+        .legend-available {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border-color: #28a745;
+        }
+
+        .legend-occupied {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border-color: #dc3545;
+        }
+
+        .legend-selected {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                flex-wrap: wrap;
+            }
+            
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .parking-grid {
+                grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+            }
+            
+            .parking-spot {
+                width: 70px;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <nav>
+                <div class="logo">Smart AI Parking</div>
+                <div class="nav-buttons">
+                    <button class="nav-btn active" onclick="showSection('home')">Home</button>
+                    <button class="nav-btn" onclick="showSection('availability')">Check Availability</button>
+                    <button class="nav-btn" onclick="showSection('booking')">Book Slot</button>
+                    <button class="nav-btn" onclick="showSection('payment')">Payment</button>
+                </div>
+            </nav>
+        </header>
+
+        <div class="main-content">
+            <!-- Home Section -->
+            <div id="home" class="section active">
+                <div class="hero">
+                    <h1>Welcome to Smart AI Parking</h1>
+                    <p>Find, book, and pay for parking spots with ease using our AI-powered system</p>
+                    <button class="cta-button" onclick="showSection('availability')">Find Parking Now</button>
+                </div>
+            </div>
+
+            <!-- Availability Section -->
+            <div id="availability" class="section">
+                <h2 style="text-align: center; margin-bottom: 30px; color: #667eea;">Parking Availability</h2>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color legend-available"></div>
+                        <span>Available</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-occupied"></div>
+                        <span>Occupied</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color legend-selected"></div>
+                        <span>Selected</span>
+                    </div>
+                </div>
+
+                <div class="parking-grid" id="parkingGrid">
+                    <!-- Parking spots will be generated by JavaScript -->
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="cta-button" onclick="proceedToBooking()">Book Selected Spot</button>
+                </div>
+            </div>
+
+            <!-- Booking Section -->
+            <div id="booking" class="section">
+                <h2 style="text-align: center; margin-bottom: 30px; color: #667eea;">Book Your Parking Slot</h2>
+                
+                <form class="booking-form" id="bookingForm">
+                    <div class="form-group">
+                        <label for="selectedSpot">Selected Parking Spot</label>
+                        <input type="text" id="selectedSpot" readonly style="background-color: #f8f9fa;">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vehicleNumber">Vehicle Number</label>
+                        <input type="text" id="vehicleNumber" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startDate">Start Date</label>
+                            <input type="date" id="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="startTime">Start Time</label>
+                            <input type="time" id="startTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="endDate">End Date</label>
+                            <input type="date" id="endDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="endTime">End Time</label>
+                            <input type="time" id="endTime" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">Duration (hours)</label>
+                        <input type="number" id="duration" min="1" max="24" value="1" required>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button type="submit" class="cta-button">Proceed to Payment</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Payment Section -->
+            <div id="payment" class="section">
+                <h2 style="text-align: center; margin-bottom: 30px; color: #667eea;">Payment</h2>
+                
+                <div class="payment-summary">
+                    <h3>Booking Summary</h3>
+                    <div class="summary-item">
+                        <span>Parking Spot:</span>
+                        <span id="paymentSpot">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Duration:</span>
+                        <span id="paymentDuration">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Rate (per hour):</span>
+                        <span>₹50</span>
+                    </div>
+                    <div class="summary-item total">
+                        <span>Total Amount:</span>
+                        <span id="totalAmount">₹0</span>
+                    </div>
+                </div>
+
+                <div class="payment-methods">
+                    <div class="payment-method" onclick="selectPaymentMethod('card')">
+                        <h4>💳 Credit/Debit Card</h4>
+                        <p>Visa, MasterCard, AmEx</p>
+                    </div>
+                    <div class="payment-method" onclick="selectPaymentMethod('upi')">
+                        <h4>📱 UPI</h4>
+                        <p>PhonePe, GPay, Paytm</p>
+                    </div>
+                    <div class="payment-method" onclick="selectPaymentMethod('wallet')">
+                        <h4>👛 Digital Wallet</h4>
+                        <p>Paytm, Mobikwik</p>
+                    </div>
+                </div>
+
+                <div id="cardPayment" class="payment-form" style="display: none;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cardNumber">Card Number</label>
+                            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456">
+                        </div>
+                        <div class="form-group">
+                            <label for="expiryDate">Expiry Date</label>
+                            <input type="text" id="expiryDate" placeholder="MM/YY">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cvv">CVV</label>
+                            <input type="text" id="cvv" placeholder="123">
+                        </div>
+                        <div class="form-group">
+                            <label for="cardHolder">Card Holder Name</label>
+                            <input type="text" id="cardHolder" placeholder="John Doe">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="upiPayment" class="payment-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="upiId">UPI ID</label>
+                        <input type="text" id="upiId" placeholder="yourname@upi">
+                    </div>
+                </div>
+
+                <div id="walletPayment" class="payment-form" style="display: none;">
+                    <div class="form-group">
+                        <label for="walletPhone">Mobile Number</label>
+                        <input type="tel" id="walletPhone" placeholder="9876543210">
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="cta-button" onclick="processPayment()">Pay Now</button>
+                </div>
+
+                <div id="successMessage" class="success-message">
+                    <h3>✅ Payment Successful!</h3>
+                    <p>Your parking slot has been booked successfully. You will receive a confirmation email shortly.</p>
+                    <p><strong>Booking ID:</strong> <span id="bookingId"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let selectedSpot = null;
+        let parkingSpots = {};
+        let bookingData = {};
+        let selectedPaymentMethod = null;
+
+        // Initialize the application
+        function init() {
+            generateParkingSpots();
+            setDefaultDates();
+        }
+
+        // Generate parking spots
+        function generateParkingSpots() {
+            const grid = document.getElementById('parkingGrid');
+            grid.innerHTML = '';
+            
+            // Generate 50 parking spots
+            for (let i = 1; i <= 50; i++) {
+                const spot = document.createElement('div');
+                spot.className = 'parking-spot';
+                spot.dataset.spotNumber = i;
+                
+                // Randomly assign availability (70% available, 30% occupied)
+                const isAvailable = Math.random() > 0.3;
+                parkingSpots[i] = isAvailable ? 'available' : 'occupied';
+                
+                spot.classList.add(parkingSpots[i]);
+                spot.innerHTML = `
+                    <div class="spot-number">#${i}</div>
+                    <div class="spot-status">${isAvailable ? 'Available' : 'Occupied'}</div>
+                `;
+                
+                if (isAvailable) {
+                    spot.addEventListener('click', () => selectSpot(i));
+                }
+                
+                grid.appendChild(spot);
+            }
+        }
+
+        // Select a parking spot
+        function selectSpot(spotNumber) {
+            // Remove previous selection
+            document.querySelectorAll('.parking-spot.selected').forEach(spot => {
+                spot.classList.remove('selected');
+            });
+            
+            // Select new spot
+            const spotElement = document.querySelector(`[data-spot-number="${spotNumber}"]`);
+            spotElement.classList.add('selected');
+            selectedSpot = spotNumber;
+        }
+
+        // Proceed to booking
+        function proceedToBooking() {
+            if (!selectedSpot) {
+                alert('Please select a parking spot first!');
+                return;
+            }
+            
+            document.getElementById('selectedSpot').value = `Spot #${selectedSpot}`;
+            showSection('booking');
+        }
+
+        // Set default dates
+        function setDefaultDates() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            document.getElementById('startDate').value = today.toISOString().split('T')[0];
+            document.getElementById('endDate').value = tomorrow.toISOString().split('T')[0];
+            document.getElementById('startTime').value = '09:00';
+            document.getElementById('endTime').value = '10:00';
+        }
+
+        // Show different sections
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName).classList.add('active');
+            
+            // Add active class to clicked nav button
+            event.target.classList.add('active');
+        }
+
+        // Handle booking form submission
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect booking data
+            bookingData = {
+                spot: selectedSpot,
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                vehicleNumber: document.getElementById('vehicleNumber').value,
+                startDate: document.getElementById('startDate').value,
+                startTime: document.getElementById('startTime').value,
+                endDate: document.getElementById('endDate').value,
+                endTime: document.getElementById('endTime').value,
+                duration: parseInt(document.getElementById('duration').value)
+            };
+            
+            // Update payment summary
+            updatePaymentSummary();
+            
+            // Switch to payment section
+            showSection('payment');
+        });
+
+        // Update payment summary
+        function updatePaymentSummary() {
+            document.getElementById('paymentSpot').textContent = `#${bookingData.spot}`;
+            document.getElementById('paymentDuration').textContent = `${bookingData.duration} hour(s)`;
+            
+            const total = bookingData.duration * 50; // ₹50 per hour
+            document.getElementById('totalAmount').textContent = `₹${total}`;
+        }
+
+        // Select payment method
+        function selectPaymentMethod(method) {
+            // Remove previous selection
+            document.querySelectorAll('.payment-method').forEach(pm => {
+                pm.classList.remove('selected');
+            });
+            
+            // Hide all payment forms
+            document.querySelectorAll('.payment-form').forEach(form => {
+                form.style.display = 'none';
+            });
+            
+            // Select new method
+            event.target.closest('.payment-method').classList.add('selected');
+            selectedPaymentMethod = method;
+            
+            // Show corresponding payment form
+            document.getElementById(`${method}Payment`).style.display = 'block';
+        }
+
+        // Process payment
+        function processPayment() {
+            if (!selectedPaymentMethod) {
+                alert('Please select a payment method!');
+                return;
+            }
+            
+            // Simulate payment processing
+            setTimeout(() => {
+                // Generate booking ID
+                const bookingId = 'SP' + Date.now().toString().slice(-8);
+                document.getElementById('bookingId').textContent = bookingId;
+                
+                // Show success message
+                document.getElementById('successMessage').style.display = 'block';
+                
+                // Mark spot as occupied
+                parkingSpots[selectedSpot] = 'occupied';
+                
+                // Reset form and selections
+                setTimeout(() => {
+                    resetBooking();
+                }, 5000);
+                
+            }, 2000);
+        }
+
+        // Reset booking
+        function resetBooking() {
+            selectedSpot = null;
+            bookingData = {};
+            selectedPaymentMethod = null;
+            document.getElementById('bookingForm').reset();
+            document.getElementById('successMessage').style.display = 'none';
+            generateParkingSpots();
+            setDefaultDates();
+            showSection('home');
+        }
+
+        // Calculate duration automatically
+        document.getElementById('duration').addEventListener('input', function() {
+            updatePaymentSummary();
+        });
+
+        // Initialize the application when page loads
+        window.addEventListener('load', init);
+
+        // CCTV Functions
+        function initializeCCTVFeeds() {
+            cctvFeeds = [
+                { id: 1, name: 'Entry Gate Camera', location: 'Main Entrance', status: 'active' },
+                { id: 2, name: 'Section A Camera', location: 'Spots 1-15', status: 'active' },
+                { id: 3, name: 'Section B Camera', location: 'Spots 16-30', status: 'active' },
+                { id: 4, name: 'Section C Camera', location: 'Spots 31-45', status: 'active' },
+                { id: 5, name: 'Exit Gate Camera', location: 'Exit Point', status: 'active' },
+                { id: 6, name: 'Overview Camera', location: 'Full Parking Area', status: 'active' }
+            ];
+        }
+
+        function searchVehicle() {
+            const vehicleNumber = document.getElementById('searchVehicle').value.trim().toUpperCase();
+            const spotNumber = document.getElementById('searchSpot').value.trim();
+            
+            if (!vehicleNumber) {
+                alert('Please enter a vehicle number');
+                return;
+            }
+
+            // Simulate vehicle search (in real app, this would query a database)
+            if (vehicleNumber && (bookingData.vehicleNumber?.toUpperCase() === vehicleNumber || vehicleNumber.includes('MH12') || vehicleNumber.includes('AB123'))) {
+                // Vehicle found - show information
+                currentVehicleData = {
+                    vehicleNumber: vehicleNumber,
+                    parkingSpot: spotNumber || selectedSpot || Math.floor(Math.random() * 50) + 1,
+                    entryTime: new Date(Date.now() - Math.random() * 3600000).toLocaleString(),
+                    duration: Math.floor(Math.random() * 8) + 1 + ' hours',
+                    owner: bookingData.firstName ? `${bookingData.firstName} ${bookingData.lastName}` : 'John Doe',
+                    status: 'Secured'
+                };
+
+                displayVehicleInfo(currentVehicleData);
+                generateCCTVFeeds();
+                document.getElementById('noVehicleMessage').style.display = 'none';
+            } else {
+                // Vehicle not found
+                document.getElementById('vehicleInfo').classList.remove('show');
+                document.getElementById('noVehicleMessage').style.display = 'block';
+                document.getElementById('cctvGrid').innerHTML = '';
+            }
+        }
+
+        function displayVehicleInfo(data) {
+            document.getElementById('infoVehicleNumber').textContent = data.vehicleNumber;
+            document.getElementById('infoParkingSpot').textContent = `#${data.parkingSpot}`;
+            document.getElementById('infoEntryTime').textContent = data.entryTime;
+            document.getElementById('infoDuration').textContent = data.duration;
+            document.getElementById('infoOwner').textContent = data.owner;
+            document.getElementById('infoStatus').textContent = data.status + ' ✓';
+            
+            document.getElementById('vehicleInfo').classList.add('show');
+        }
+
+        function generateCCTVFeeds() {
+            const grid = document.getElementById('cctvGrid');
+            grid.innerHTML = '';
+
+            cctvFeeds.forEach(feed => {
+                const feedElement = document.createElement('div');
+                feedElement.className = 'cctv-feed';
+                feedElement.innerHTML = `
+                    <div class="cctv-header">
+                        <div class="camera-name">📹 ${feed.name}</div>
+                        <div class="live-indicator">
+                            <div class="live-dot"></div>
+                            LIVE
+                        </div>
+                    </div>
+                    <div class="cctv-video">
+                        <div class="car-simulation"></div>
+                    </div>
+                    <div class="cctv-controls">
+                        <div>
+                            <button class="control-btn" onclick="toggleRecord(${feed.id})">⏺️ Record</button>
+                            <button class="control-btn" onclick="takeSnapshot(${feed.id})">📸 Snapshot</button>
+                            <button class="control-btn" onclick="toggleZoom(${feed.id})">🔍 Zoom</button>
+                        </div>
+                        <div class="timestamp" id="timestamp-${feed.id}">
+                            ${new Date().toLocaleString()}
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(feedElement);
+            });
+
+            // Update timestamps every second
+            setInterval(updateTimestamps, 1000);
+        }
+
+        function updateTimestamps() {
+            cctvFeeds.forEach(feed => {
+                const timestampElement = document.getElementById(`timestamp-${feed.id}`);
+                if (timestampElement) {
+                    timestampElement.textContent = new Date().toLocaleString();
+                }
+            });
+        }
+
+        function toggleRecord(cameraId) {
+            alert(`Recording ${cctvFeeds.find(f => f.id === cameraId)?.name || 'camera'}`);
+        }
+
+        function takeSnapshot(cameraId) {
+            alert(`Snapshot taken from ${cctvFeeds.find(f => f.id === cameraId)?.name || 'camera'}`);
+        }
+
+        function toggleZoom(cameraId) {
+            alert(`Zoom toggled for ${cctvFeeds.find(f => f.id === cameraId)?.name || 'camera'}`);
+        }
+    </script>
+</body>
+</html>
